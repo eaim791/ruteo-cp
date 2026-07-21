@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ruteo CP</title>
+<style>
+  :root{
+    --blue:#152663;      /* azul institucional */
+    --blue-700:#1d326f;
+    --blue-50:#eef1f8;
+    --yellow:#ffce00;    /* amarillo institucional */
+    --ink:#1a1c22;
+    --muted:#6b7280;
+    --muted-2:#9aa1ac;
+    --line:#e5e7ec;
+    --line-2:#eef0f4;
+    --bg:#f5f6f9;
+    --card:#ffffff;
+    --ok:#0f7b53;
+    --none:#b23b2e;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(21,38,99,.04), 0 8px 24px rgba(21,38,99,.06);
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex; justify-content:center;
+    padding:0 0 40px;
+  }
+  .app{width:100%; max-width:430px; min-height:100%}
+
+  /* ---- top bar ---- */
+  .bar{
+    background:var(--blue); color:#fff;
+    padding:16px 20px; display:flex; align-items:center; gap:12px;
+    position:sticky; top:0; z-index:10;
+  }
+  .mark{
+    width:36px; height:36px; border-radius:10px; flex:0 0 auto;
+    background:var(--yellow); position:relative;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:15px; color:var(--blue);
+    letter-spacing:.02em;
+  }
+  .mark span{position:relative; z-index:2}
+  .mark::after{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
+    background:var(--blue); border-radius:10px 0 0 10px;
+  }
+  .bar .t{font-size:15px; font-weight:700; letter-spacing:.01em; line-height:1.1}
+  .bar .s{font-size:11px; color:#aeb8d6; font-weight:500; margin-top:2px}
+
+  .wrap{padding:22px 20px 0}
+
+  /* ---- search ---- */
+  .search-card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:18px 18px 20px;
+  }
+  .search-card h2{
+    font-size:12px; font-weight:600; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px;
+  }
+  .inp-row{position:relative}
+  #cp{
+    width:100%; border:1.5px solid var(--line); border-radius:11px;
+    background:#fbfbfd; font-family:inherit; font-size:34px; font-weight:700;
+    letter-spacing:.16em; text-align:center; padding:16px 12px;
+    color:var(--blue); outline:none; transition:border-color .15s, box-shadow .15s;
+  }
+  #cp::placeholder{color:#c4c9d4; font-weight:600}
+  #cp:focus{border-color:var(--blue); box-shadow:0 0 0 4px var(--blue-50)}
+  .hint{
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    font-size:12px; color:var(--muted-2); margin-top:11px; min-height:16px;
+    font-weight:500;
+  }
+  .hint .dot{width:6px; height:6px; border-radius:50%; background:var(--muted-2)}
+  .hint.ok{color:var(--ok)} .hint.ok .dot{background:var(--ok)}
+  .hint.no{color:var(--none)} .hint.no .dot{background:var(--none)}
+
+  /* ---- result ---- */
+  .result{margin-top:16px; opacity:0; transform:translateY(6px);
+    transition:opacity .2s ease, transform .2s ease}
+  .result.show{opacity:1; transform:none}
+  .rcard{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .rhead{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:13px 18px; border-bottom:1px solid var(--line-2);
+  }
+  .rhead .lbl{font-size:11px; font-weight:600; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.07em}
+  .rhead .cp{
+    font-size:13px; font-weight:700; color:var(--blue);
+    font-variant-numeric:tabular-nums; letter-spacing:.02em;
+  }
+  .rbody{padding:22px 18px 20px; display:flex; align-items:center; gap:18px}
+  .tagbox{
+    flex:0 0 auto; min-width:104px; padding:16px 10px; border-radius:12px;
+    background:var(--blue); color:#fff; text-align:center;
+    position:relative;
+  }
+  .tagbox::after{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
+    background:var(--yellow); border-radius:12px 0 0 12px;
+  }
+  .tagbox .code{font-size:32px; font-weight:800; letter-spacing:.03em; line-height:1}
+  .tagbox .k{font-size:10px; color:#aeb8d6; margin-top:5px; letter-spacing:.1em;
+    text-transform:uppercase; font-weight:600}
+  .tagbox.miss{background:#fbe9e7}
+  .tagbox.miss::after{background:var(--none)}
+  .tagbox.miss .code{color:var(--none); font-size:20px}
+  .tagbox.miss .k{color:#c98a83}
+  .rinfo{flex:1 1 auto; min-width:0}
+  .rinfo .dest{font-size:17px; font-weight:700; color:var(--ink); line-height:1.25}
+  .rinfo .via{
+    font-size:12.5px; color:var(--muted); margin-top:7px; line-height:1.4;
+    font-variant-numeric:tabular-nums;
+  }
+  .rinfo .via b{color:var(--blue-700); font-weight:600}
+  .badge{
+    display:inline-flex; align-items:center; gap:5px; margin-top:10px;
+    font-size:11px; font-weight:600; padding:4px 9px; border-radius:6px;
+    background:var(--blue-50); color:var(--blue-700);
+  }
+  .badge.exact{background:#eaf6f0; color:var(--ok)}
+
+  /* ---- legend ---- */
+  details.legend{margin-top:16px; background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
+  details.legend summary{
+    list-style:none; cursor:pointer; padding:15px 18px;
+    font-size:13px; font-weight:600; color:var(--ink);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  details.legend summary::-webkit-details-marker{display:none}
+  details.legend summary .chev{color:var(--muted-2); transition:transform .2s}
+  details.legend[open] summary .chev{transform:rotate(180deg)}
+  .legend-grid{padding:2px 18px 16px; border-top:1px solid var(--line-2)}
+  .legend-grid dl{display:grid; grid-template-columns:58px 1fr; gap:2px 12px; margin-top:12px}
+  .legend-grid dt{font-size:12px; font-weight:700; color:var(--blue); font-variant-numeric:tabular-nums}
+  .legend-grid dd{font-size:12px; color:var(--muted); line-height:1.4}
+
+  .foot{text-align:center; font-size:10.5px; color:var(--muted-2);
+    margin-top:18px; letter-spacing:.02em; line-height:1.6}
+
+  @media (prefers-reduced-motion:reduce){ .result{transition:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar">
+    <div class="mark" aria-hidden="true"><span>CP</span></div>
+    <div>
+      <div class="t">Ruteo de Códigos Postales</div>
+      <div class="s">Clasificación · actualizado 15/08/2025</div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="search-card">
+      <h2>Consultar destino</h2>
+      <div class="inp-row">
+        <input id="cp" type="text" inputmode="numeric" pattern="[0-9]*"
+               maxlength="4" placeholder="0000" autocomplete="off"
+               aria-label="Código postal" autofocus>
+      </div>
+      <div class="hint" id="hint"><span class="dot"></span><span id="hintTxt">Ingresá 4 dígitos</span></div>
+    </div>
+
+    <section class="result" id="result" aria-live="polite">
+      <div class="rcard">
+        <div class="rhead">
+          <span class="lbl" id="rlbl">Destino de ruteo</span>
+          <span class="cp" id="rcp">CP —</span>
+        </div>
+        <div class="rbody">
+          <div class="tagbox" id="tagbox">
+            <div class="code" id="tag">—</div>
+            <div class="k">Etiqueta</div>
+          </div>
+          <div class="rinfo">
+            <div class="dest" id="dest"></div>
+            <div class="via" id="via"></div>
+            <span class="badge" id="badge"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <details class="legend">
+      <summary>Referencia de etiquetas <span class="chev">▾</span></summary>
+      <div class="legend-grid"><dl id="legendDl"></dl></div>
+    </details>
+
+    <div class="foot" id="foot"></div>
+  </div>
+</div>
+
+<script>
+// ===== AREA METRO (exact single-code -> tag) =====
+// Images 1 & 5 (1000-1893) + a few overlaps. Format: [code, tag]
+const METRO = [
+[1000,"DIS"],[1001,"DIS"],[1002,"DIS"],[1003,"DIS"],[1004,"DIS"],[1005,"DIS"],[1006,"DIS"],[1007,"DIS"],[1008,"DIS"],[1009,"DIS"],
+[1010,"DIS"],[1011,"DIS"],[1012,"DIS"],[1013,"DIS"],[1014,"DIS"],[1015,"DIS"],[1016,"DIS"],[1017,"DIS"],[1018,"DIS"],[1019,"DIS"],
+[1020,"DIS"],[1021,"DIS"],[1022,"DP2"],[1023,"DIS"],[1024,"DIS"],[1025,"DP2"],[1026,"DP2"],[1027,"DP2"],[1028,"DP2"],[1029,"DP2"],
+[1030,"DP2"],[1031,"DP2"],[1032,"DP2"],[1033,"GSQ"],[1034,"DP2"],[1035,"DIS"],[1036,"DIS"],[1037,"DIS"],[1038,"DIS"],[1039,"DP2"],
+[1040,"DP2"],[1041,"DIS"],[1042,"DIS"],[1043,"DIS"],[1044,"DP2"],[1045,"DP2"],[1046,"DP2"],[1047,"DIS"],[1048,"DIS"],[1049,"DIS"],
+[1050,"DIS"],[1051,"DP2"],[1052,"DP2"],[1053,"DIS"],[1054,"DIS"],[1055,"DIS"],[1056,"DP2"],[1057,"DIS"],[1058,"DIS"],[1059,"DIS"],
+[1060,"DIS"],[1061,"DIS"],[1062,"DIS"],[1063,"GSQ"],[1064,"GSQ"],[1065,"GSQ"],[1066,"GSQ"],[1067,"GSQ"],[1068,"GSQ"],[1069,"GSQ"],
+[1070,"GSQ"],[1071,"GSQ"],[1072,"GSQ"],[1073,"GSQ"],[1074,"GSQ"],[1075,"GSQ"],[1076,"GSQ"],[1077,"GSQ"],[1078,"GSQ"],[1079,"DP2"],
+[1080,"GSQ"],[1081,"DP2"],[1082,"DP2"],[1083,"DP2"],[1084,"GSQ"],[1085,"GSQ"],[1086,"GSQ"],[1087,"GSQ"],[1088,"GSQ"],[1089,"DP2"],
+[1090,"DP2"],[1091,"GSQ"],[1092,"GSQ"],[1093,"GSQ"],[1094,"DP2"],[1095,"GSQ"],[1096,"DP2"],[1097,"GSQ"],[1098,"GSQ"],[1099,"GSQ"],
+[1100,"GSQ"],[1101,"GSQ"],[1102,"GSQ"],[1103,"DP2"],[1104,"DIS"],[1105,"DIS"],[1106,"DIS"],[1107,"DIS"],[1108,"DIS"],[1109,"GSQ"],
+[1110,"GSQ"],[1111,"DIS"],[1112,"DIS"],[1113,"DIS"],[1114,"DIS"],[1115,"DIS"],[1116,"DIS"],[1117,"DIS"],[1118,"DIS"],[1119,"DIS"],
+[1120,"DIS"],[1121,"DIS"],[1122,"DIS"],[1123,"DIS"],[1124,"DIS"],[1125,"DIS"],[1126,"DIS"],[1127,"DIS"],[1128,"DIS"],[1129,"DIS"],
+[1130,"GSQ"],[1131,"GSQ"],[1132,"GSQ"],[1133,"GSQ"],[1134,"GSQ"],[1135,"GSQ"],[1136,"GSQ"],[1137,"GSQ"],[1138,"GSQ"],[1139,"GSQ"],
+[1140,"GSQ"],[1141,"GSQ"],[1142,"GSQ"],[1143,"GSQ"],[1144,"GSQ"],[1145,"GSQ"],[1146,"GSQ"],[1147,"GSQ"],[1148,"GSQ"],[1149,"GSQ"],
+[1150,"GSQ"],[1151,"GSQ"],[1152,"GSQ"],[1153,"GSQ"],[1154,"GSQ"],[1155,"DP2"],[1156,"DP2"],[1157,"DP2"],[1158,"DP2"],[1159,"DP2"],
+[1160,"DP2"],[1161,"DP2"],[1162,"DP2"],[1163,"DP2"],[1164,"DP2"],[1165,"DP2"],[1166,"DP2"],[1167,"DP2"],[1168,"DP2"],[1169,"DP2"],
+[1170,"DP2"],[1171,"DP2"],[1172,"DP2"],[1173,"DP2"],[1174,"DP2"],[1175,"DP2"],[1176,"DP2"],[1177,"DP2"],[1178,"DP2"],[1179,"DP2"],
+[1180,"DP2"],[1181,"DP2"],[1182,"DP2"],[1183,"DP2"],[1184,"DP2"],[1185,"DP2"],[1186,"DP2"],[1187,"DP2"],[1188,"DP2"],[1189,"DP2"],
+[1190,"DP2"],[1191,"DP2"],[1192,"DP2"],[1193,"DP2"],[1194,"DP2"],[1195,"DP2"],[1196,"DP2"],[1197,"DP2"],[1198,"DP2"],[1199,"DP2"],
+[1200,"DP2"],[1201,"DP2"],[1202,"DP2"],[1203,"DP2"],[1204,"DP2"],[1205,"DP2"],[1206,"DP2"],[1207,"DP2"],[1208,"DP2"],[1209,"DP2"],
+[1210,"DP2"],[1211,"DP2"],[1212,"DP2"],[1213,"DP2"],[1214,"DP2"],[1215,"DP2"],[1216,"GSQ"],[1217,"GSQ"],[1218,"GSQ"],[1219,"GSQ"],
+[1220,"GSQ"],[1221,"GSQ"],[1222,"GSQ"],[1223,"GSQ"],[1224,"GSQ"],[1225,"GSQ"],[1226,"GSQ"],[1227,"GSQ"],[1228,"GSQ"],[1229,"GSQ"],
+[1230,"GSQ"],[1231,"GSQ"],[1232,"GSQ"],[1233,"GSQ"],[1234,"GSQ"],[1235,"GSQ"],[1236,"GSQ"],[1237,"GSQ"],[1238,"GSQ"],[1239,"GSQ"],
+[1240,"GSQ"],[1241,"GSQ"],[1242,"GSQ"],[1243,"GSQ"],[1244,"GSQ"],[1245,"GSQ"],[1246,"GSQ"],[1247,"GSQ"],[1248,"GSQ"],[1249,"GSQ"],
+[1250,"GSQ"],[1251,"GSQ"],[1252,"GSQ"],[1253,"GSQ"],[1254,"GSQ"],[1255,"GSQ"],[1256,"GSQ"],[1257,"GSQ"],[1258,"GSQ"],[1259,"GSQ"],
+[1260,"GSQ"],[1261,"GSQ"],[1262,"GSQ"],[1263,"GSQ"],[1264,"GSQ"],[1265,"DP2"],[1266,"DP2"],[1267,"DP2"],[1268,"DP2"],[1269,"DP2"],
+[1270,"DP2"],[1271,"DP2"],[1272,"DP2"],[1273,"DP2"],[1274,"DP2"],[1275,"DP2"],[1276,"DP2"],[1277,"DP2"],[1278,"DP2"],[1279,"DP2"],
+[1280,"DP2"],[1281,"DP2"],[1282,"DP2"],[1283,"DP2"],[1284,"DP2"],[1285,"DP2"],[1286,"DP2"],[1287,"DP2"],[1288,"DP2"],[1289,"DP2"],
+[1290,"DP2"],[1291,"DP2"],[1292,"DP2"],[1293,"DP2"],[1294,"DP2"],[1295,"DP2"],[1296,"DP2"],[1297,"DP2"],[1300,"DIS"],[1301,"DIS"],
+[1302,"DIS"],[1303,"DIS"],[1304,"GSQ"],[1305,"GSQ"],[1306,"DIS"],[1307,"DIS"],[1308,"DP2"],[1309,"DIS"],[1310,"GSQ"],[1311,"GSQ"],
+[1312,"DIS"],[1313,"DIS"],[1314,"DIS"],[1315,"DP2"],[1316,"DIS"],[1317,"DIS"],[1318,"DIS"],[1319,"GSQ"],[1320,"GSQ"],[1321,"GSQ"],
+[1322,"GSQ"],[1323,"GSQ"],[1324,"DP2"],[1325,"DIS"],[1326,"GSQ"],[1327,"DIS"],[1328,"DIS"],[1329,"DIS"],[1330,"GSQ"],[1331,"DIS"],
+[1332,"DIS"],[1333,"DIS"],[1334,"DIS"],[1335,"DIS"],[1336,"DIS"],[1337,"DIS"],[1338,"DIS"],[1339,"DIS"],[1340,"DIS"],[1341,"DIS"],
+[1342,"DIS"],[1343,"DIS"],[1344,"DP2"],[1345,"GSQ"],[1346,"DIS"],[1347,"DIS"],[1348,"DIS"],[1349,"DIS"],[1350,"DIS"],[1351,"DIS"],
+[1352,"DIS"],[1353,"DIS"],[1354,"DIS"],[1355,"DIS"],[1356,"DIS"],[1357,"DIS"],[1358,"DIS"],[1359,"DIS"],[1360,"DIS"],[1361,"DIS"],
+[1362,"GSQ"],[1363,"DIS"],[1364,"DIS"],[1365,"DIS"],[1366,"DIS"],[1367,"DIS"],[1368,"DIS"],[1369,"DIS"],[1370,"DIS"],[1371,"DIS"],
+[1372,"DIS"],[1373,"DIS"],[1374,"DIS"],[1375,"DIS"],[1376,"DIS"],[1377,"GSQ"],[1378,"DIS"],[1379,"DIS"],[1380,"GSQ"],[1381,"GSQ"],
+[1382,"DIS"],[1383,"DIS"],[1384,"DIS"],[1385,"DIS"],[1386,"DIS"],[1387,"DIS"],[1388,"DIS"],[1389,"DIS"],[1390,"DIS"],[1391,"DIS"],
+[1392,"DIS"],[1393,"DIS"],
+[1394,"DIS"],[1395,"DIS"],[1396,"DIS"],[1397,"DIS"],[1398,"GSQ"],[1399,"GSQ"],
+[1405,"DP2"],[1406,"CAH"],[1407,"DP4"],[1408,"DP4"],[1412,"DIS"],[1413,"DP2"],[1414,"DP2"],[1415,"DP2"],[1416,"DP2"],[1417,"DP6"],
+[1418,"DP6"],[1419,"DP6"],[1423,"GSQ"],[1424,"DP2"],[1425,"DIS"],[1426,"DP6"],[1427,"DP2"],[1428,"DP6"],[1429,"DP6"],[1430,"DP6"],
+[1431,"DP6"],[1432,"DP2"],[1433,"DP2"],[1434,"GSQ"],[1435,"GSQ"],[1436,"GSQ"],[1437,"DP2"],[1439,"DP4"],[1440,"DP4"],[1443,"DIS"],
+[1444,"DIS"],[1445,"DIS"],[1448,"DIS"],[1452,"DIS"],[1453,"DIS"],[1459,"DIS"],[1463,"DP4"],[1465,"DIS"],[1499,"DP2"],
+[1500,"DIS"],[1501,"DIS"],[1502,"DIS"],[1503,"DIS"],[1504,"DIS"],[1505,"DIS"],[1506,"DIS"],[1507,"DIS"],[1508,"DIS"],[1509,"DIS"],
+[1510,"DIS"],[1511,"DIS"],[1512,"DIS"],[1513,"DIS"],[1514,"DIS"],[1515,"DIS"],[1516,"DIS"],[1517,"DIS"],[1518,"DIS"],[1519,"DIS"],
+[1520,"DIS"],[1521,"DIS"],[1522,"DIS"],[1523,"DIS"],[1524,"DIS"],[1525,"DIS"],[1526,"DIS"],[1527,"DIS"],[1528,"DIS"],[1529,"DIS"],
+[1530,"DIS"],[1531,"DIS"],[1532,"DIS"],[1533,"DIS"],[1534,"DIS"],[1535,"DIS"],[1536,"DIS"],[1537,"DIS"],[1538,"DIS"],[1539,"DIS"],
+[1540,"DIS"],[1541,"DIS"],[1542,"DIS"],[1543,"DIS"],[1544,"DIS"],[1545,"DIS"],[1546,"DIS"],[1547,"DIS"],[1548,"DIS"],[1549,"DIS"],
+[1550,"DIS"],[1551,"DIS"],[1552,"DIS"],[1553,"DIS"],[1554,"DIS"],[1555,"DIS"],[1556,"DIS"],[1557,"DIS"],[1558,"DIS"],[1559,"DIS"],
+[1560,"DIS"],[1561,"DIS"],[1562,"DIS"],[1563,"DIS"],[1564,"DIS"],[1565,"DIS"],[1566,"DIS"],[1567,"DIS"],[1568,"DIS"],[1569,"DIS"],
+[1570,"DIS"],[1571,"DIS"],[1572,"DIS"],[1573,"DIS"],[1574,"CAH"],[1575,"DIS"],[1576,"DIS"],[1577,"DIS"],[1578,"DIS"],[1579,"DIS"],
+[1580,"DIS"],[1581,"DIS"],[1582,"DIS"],[1583,"DIS"],[1584,"DIS"],[1585,"DIS"],[1586,"DIS"],[1587,"DIS"],[1588,"DIS"],[1589,"DIS"],
+[1590,"DIS"],[1591,"DIS"],[1592,"DIS"],[1593,"DIS"],[1594,"DIS"],[1595,"DIS"],[1596,"DIS"],[1597,"DIS"],[1598,"DIS"],[1599,"DIS"],
+[1601,"DP6"],[1602,"DP6"],[1603,"DP6"],[1604,"DP6"],[1605,"DP6"],[1606,"DP6"],[1607,"DP6"],[1608,"DP6"],[1609,"DP6"],[1610,"DP6"],
+[1611,"DP6"],[1612,"DP6"],[1613,"DP6"],[1614,"DP6"],[1615,"DP6"],[1616,"DP6"],[1617,"DP6"],[1618,"DP6"],[1619,"BUE"],[1620,"BUE"],
+[1621,"DP6"],[1622,"BUE"],[1623,"BUE"],[1624,"DP6"],[1625,"BUE"],[1626,"BUE"],[1627,"BUE"],[1628,"BUE"],[1629,"BUE"],[1630,"BUE"],
+[1631,"BUE"],[1632,"BUE"],[1633,"BUE"],[1634,"BUE"],[1635,"BUE"],[1636,"DP6"],[1637,"DP6"],[1638,"DP6"],[1639,"BUE"],[1640,"DP6"],
+[1641,"DP6"],[1642,"DP6"],[1643,"DP6"],[1644,"DP6"],[1645,"DP6"],[1646,"DP6"],[1647,"DP6"],[1648,"DP6"],[1649,"DP6"],[1650,"DP6"],
+[1651,"DP6"],[1653,"DP6"],[1654,"DP6"],[1655,"DP6"],[1657,"DP5"],[1658,"DP5"],[1659,"DP5"],[1660,"DP5"],[1661,"DP5"],[1662,"DP5"],
+[1663,"DP5"],[1664,"BUE"],[1666,"DP5"],[1667,"DP5"],[1669,"BUE"],[1670,"DP6"],[1671,"DP6"],[1672,"DP6"],[1674,"DP6"],[1675,"DP6"],
+[1676,"DP6"],[1677,"DP6"],[1678,"DP6"],[1682,"DP5"],[1683,"DP5"],[1684,"DP5"],[1685,"DP5"],[1686,"DP5"],[1687,"DP5"],[1688,"DP5"],
+[1689,"DP5"],[1690,"DP5"],[1691,"DP5"],[1692,"DP5"],
+[1702,"DP4"],[1703,"DP4"],[1704,"DP4"],[1706,"DP4"],[1707,"DP4"],[1708,"DP4"],[1712,"DP5"],[1713,"DP5"],[1714,"DP5"],[1715,"DP5"],
+[1716,"DP5"],[1718,"DP5"],[1721,"DP5"],[1722,"DP5"],[1723,"DP5"],[1724,"DP5"],[1727,"C14"],[1731,"C14"],[1736,"DP5"],[1738,"DP5"],
+[1740,"DP5"],[1741,"C14"],[1742,"DP5"],[1743,"DP5"],[1744,"DP5"],[1745,"DP5"],[1746,"DP5"],[1747,"DP5"],[1748,"BUE"],[1749,"BUE"],
+[1751,"DP4"],[1752,"DP4"],[1753,"DP4"],[1754,"DP4"],[1755,"DP4"],[1756,"DP4"],[1757,"DP4"],[1758,"DP4"],[1759,"DP4"],[1760,"DP4"],
+[1761,"DP4"],[1762,"DP4"],[1763,"DP4"],[1764,"DP4"],[1765,"DP4"],[1766,"DP4"],[1767,"DP4"],[1768,"DP4"],[1769,"DP4"],[1770,"DP4"],
+[1771,"DP4"],[1772,"DP4"],[1773,"DP4"],[1774,"DP4"],[1775,"DP4"],[1776,"DP4"],[1777,"DP4"],[1778,"DP4"],[1780,"C14"],[1781,"C14"],
+[1782,"C14"],[1783,"C14"],[1784,"DP4"],[1785,"DP4"],[1786,"DP4"],[1787,"C14"],[1788,"C14"],[1789,"C14"],[1790,"C14"],[1791,"C14"],
+[1792,"C14"],[1793,"C14"],
+[1801,"DP4"],[1802,"DP4"],[1803,"DP4"],[1804,"DP4"],[1805,"DP4"],[1806,"DP4"],[1807,"DP4"],[1808,"C14"],[1809,"C14"],[1811,"C14"],
+[1812,"DP4"],[1813,"DP4"],[1814,"C14"],[1815,"C14"],[1816,"C14"],[1821,"DP4"],[1822,"DP3"],[1823,"DP3"],[1824,"DP3"],[1825,"DP3"],
+[1826,"DP3"],[1827,"DP3"],[1828,"DP4"],[1829,"DP4"],[1830,"DP4"],[1831,"DP4"],[1832,"DP4"],[1833,"DP4"],[1834,"DP4"],[1835,"DP3"],
+[1836,"DP3"],[1837,"DP3"],[1838,"DP4"],[1839,"DP4"],
+[1840,"DP3"],[1841,"DP4"],[1842,"DP4"],[1843,"DP3"],[1844,"DP3"],[1845,"DP3"],[1846,"DP3"],[1847,"DP3"],[1848,"DP3"],[1849,"DP3"],
+[1850,"DP3"],[1851,"DP3"],[1852,"DP3"],[1853,"DP3"],[1854,"DP3"],[1855,"DP3"],[1856,"DP3"],[1857,"DP3"],[1858,"DP3"],[1859,"DP3"],
+[1860,"DP3"],[1861,"DP3"],[1862,"DP3"],[1863,"DP3"],[1864,"C14"],[1865,"C14"],[1866,"C14"],[1867,"DP3"],[1868,"DP3"],[1869,"DP3"],
+[1870,"DP3"],[1871,"DP3"],[1872,"DP3"],[1873,"DP3"],[1874,"DP3"],[1875,"DP3"],[1876,"DP3"],[1877,"DP3"],[1878,"DP3"],[1879,"DP3"],
+[1880,"DP3"],[1881,"DP3"],[1882,"DP3"],[1883,"DP3"],[1884,"DP3"],[1885,"DP3"],[1886,"DP3"],[1887,"DP3"],[1888,"DP3"],[1889,"DP3"],
+[1890,"DP3"],[1891,"DP3"],[1892,"DP3"],[1893,"DP3"]
+];
+
+// ===== NATIONAL RANGES (Images 2, 3, 4) =====
+// Format: [start, end, tag]  (single codes use start==end)
+const RANGES = [
+// --- Image 4 detail overrides VILLA MARIA (VMR) ---
+[2189,2189,"VMR"],[2550,2594,"VMR"],[5809,5809,"VMR"],[5900,5986,"VMR"],
+// VMR extra rows from image 2
+[5919,5927,"VMR"],[5935,5935,"VMR"],[5910,5918,"VMR"],[5920,5926,"VMR"],[5928,5934,"VMR"],[5936,5986,"VMR"],[5900,5909,"VMR"],
+// --- RIO CUARTO (RCU) ---
+[2624,2699,"RCU"],[5800,5849,"RCU"],[6101,6101,"RCU"],[6104,6104,"RCU"],[6106,6106,"RCU"],[6120,6199,"RCU"],[6225,6227,"RCU"],[6270,6275,"RCU"],[6278,6278,"RCU"],
+[5800,5800,"RCU"],[5802,5804,"RCU"],[5806,5808,"RCU"],[5810,5811,"RCU"],[5848,5848,"RCU"],[5812,5830,"RCU"],[5837,5847,"RCU"],
+// --- LA RIOJA (CL8) ---
+[5300,5300,"CL8_LR"],[5302,5305,"CL8_LR"],[5274,5279,"CL8_LR"],[5301,5303,"CL8_LR"],[5304,5304,"CL8_LR"],[5306,5314,"CL8_LR"],[5325,5330,"CL8_LR"],[5350,5399,"CL8_LR"],[5470,5499,"CL8_LR"],
+// --- SAN JUAN (UAQ) ---
+[5400,5400,"UAQ"],[5402,5406,"UAQ"],[5410,5411,"UAQ"],[5401,5401,"UAQ"],[5403,5405,"UAQ"],[5407,5409,"UAQ"],[5412,5469,"UAQ"],[5674,5699,"UAQ"],
+// --- MENDOZA (CL6) ---
+[5500,5502,"CL6"],[5501,5501,"CL6"],[5503,5673,"CL6"],
+// --- SAN LUIS (LUQ) ---
+[5700,5702,"LUQ"],[5701,5701,"LUQ"],[5703,5799,"LUQ"],[5831,5831,"LUQ"],[5835,5836,"LUQ"],[5881,5883,"LUQ"],[5888,5888,"LUQ"],[6216,6219,"LUQ"],[6277,6277,"LUQ"],[6279,6299,"LUQ"],
+// --- SANTA ROSA (RSA) ---
+[6300,6300,"RSA"],[6302,6304,"RSA"],[6200,6215,"RSA"],[6220,6222,"RSA"],[6228,6229,"RSA"],[6301,6301,"RSA"],[6303,6303,"RSA"],[6305,6334,"RSA"],[6341,6345,"RSA"],[6350,6399,"RSA"],[8200,8200,"RSA"],[8202,8224,"RSA"],
+// --- MERCEDES (MER) ---
+[6600,6602,"MER"],[6000,6008,"MER"],[6010,6035,"MER"],[6042,6099,"MER"],[6105,6107,"MER"],[6223,6224,"MER"],[6230,6269,"MER"],[6335,6340,"MER"],[6346,6349,"MER"],[6400,6410,"MER"],[6422,6429,"MER"],[6450,6558,"MER"],[6560,6560,"MER"],[6593,6599,"MER"],[6603,6999,"MER"],
+// --- MAR DEL PLATA (CL3) ---
+[7600,7600,"CL3"],[7602,7604,"CL3"],[7606,7608,"CL3"],[7610,7611,"CL3"],[7000,7019,"CL3"],[7103,7109,"CL3"],[7111,7113,"CL3"],[7118,7119,"CL3"],[7150,7199,"CL3"],[7601,7603,"CL3"],[7605,7607,"CL3"],[7609,7609,"CL3"],[7612,7999,"CL3"],
+// --- BAHIA BLANCA (CL4) ---
+[8000,8003,"CL4"],[6411,6421,"CL4"],[6430,6449,"CL4"],[6559,6559,"CL4"],[6561,6592,"CL4"],[7020,7099,"CL4"],[7300,7599,"CL4"],[8049,8199,"CL4"],[8225,8299,"CL4"],[8500,8531,"CL4"],[8533,8999,"CL4"],
+// --- NEUQUEN (C12) ---
+[8201,8201,"C12"],[8301,8303,"C12"],[8305,8399,"C12"],[8416,8416,"C12"],[8418,8418,"C12"],[8422,8422,"C12"],[8424,8424,"C12"],
+// --- BARILOCHE (BRC) ---
+[8400,8402,"BRC"],[8403,8415,"BRC"],[8417,8417,"BRC"],[8419,8421,"BRC"],[8423,8423,"BRC"],[8425,8499,"BRC"],[9200,9299,"BRC"],
+// --- C. RIVADAVIA (CRD) ---
+[9000,9000,"CRD"],[9002,9010,"CRD"],[9001,9001,"CRD"],[9011,9099,"CRD"],
+// --- TRELEW (REL) ---
+[8532,8532,"REL"],[9101,9101,"REL"],[9103,9199,"REL"],
+// --- RIO GALLEGOS (C15) ---
+[9400,9400,"C15"],[9402,9403,"C15"],[9300,9399,"C15"],[9401,9401,"C15"],[9404,9408,"C15"],
+// --- USUAHIA (VAE) ---
+[9410,9410,"VAE"],[9413,9419,"VAE"],
+// --- RIO GRANDE (RGA) ---
+[9412,9420,"RGA"],
+// ===== Image 3 =====
+// --- LA PLATA (C14) national ---
+[1727,1727,"C14"],[1731,1731,"C14"],[1741,1741,"C14"],[1780,1784,"C14"],[1787,1793,"C14"],[1808,1809,"C14"],[1811,1811,"C14"],[1814,1817,"C14"],[1864,1866,"C14"],[1894,1999,"C14"],[7100,7102,"C14"],[7114,7117,"C14"],[7120,7149,"C14"],[7200,7288,"C14"],
+// --- CTP-BUE ---
+[2752,2753,"BUE"],[2760,2764,"BUE"],[2800,2814,"BUE"],[2930,2932,"BUE"],[2935,2935,"BUE"],[2938,2953,"BUE"],
+// --- ROSARIO (ROL) ---
+[2000,2099,"ROL"],[2100,2188,"ROL"],[2190,2239,"ROL"],[2453,2455,"ROL"],[2500,2524,"ROL"],[2526,2549,"ROL"],[2600,2623,"ROL"],[2630,2643,"ROL"],[2722,2739,"ROL"],[2918,2929,"ROL"],[6009,6009,"ROL"],[6036,6041,"ROL"],[6100,6100,"ROL"],[6102,6103,"ROL"],[6106,6106,"ROL"],[6108,6119,"ROL"],
+// --- PERGAMINO (PER) ---
+[2700,2702,"PER"],[2701,2701,"PER"],[2703,2721,"PER"],[2740,2751,"PER"],[2754,2759,"PER"],[2900,2917,"PER"],[2933,2934,"PER"],
+// --- SANTA FE (CL9) ---
+[3000,3000,"CL9"],[3002,3004,"CL9"],[3006,3008,"CL9"],[2240,2353,"CL9"],[2358,2399,"CL9"],[2401,2410,"CL9"],[2438,2452,"CL9"],[2456,2499,"CL9"],[3001,3001,"CL9"],[3003,3005,"CL9"],[3007,3007,"CL9"],[3009,3061,"CL9"],[3066,3099,"CL9"],[3550,3599,"CL9"],
+// --- PARANA (PRA) ---
+[3100,3102,"PRA"],[3104,3106,"PRA"],[2820,2899,"PRA"],[3101,3101,"PRA"],[3103,3105,"PRA"],[3107,3193,"PRA"],[3200,3219,"PRA"],[3228,3229,"PRA"],[3240,3299,"PRA"],
+// --- POSADAS (C13) ---
+[3300,3301,"C13"],[3303,3305,"C13"],[3304,3304,"C13"],[3306,3339,"C13"],[3350,3399,"C13"],
+// --- CORRIENTES (CNQ) ---
+[3400,3402,"CNQ"],[3404,3406,"CNQ"],[3408,3410,"CNQ"],[3194,3199,"CNQ"],[3220,3227,"CNQ"],[3230,3239,"CNQ"],[3302,3302,"CNQ"],[3340,3349,"CNQ"],[3403,3403,"CNQ"],[3405,3407,"CNQ"],[3409,3409,"CNQ"],[3411,3499,"CNQ"],
+// --- RESISTENCIA (RES) ---
+[3500,3500,"RES"],[3502,3504,"RES"],[3506,3508,"RES"],[3501,3503,"RES"],[3505,3507,"RES"],[3509,3549,"RES"],[3601,3711,"RES"],[3715,3735,"RES"],
+// --- FORMOSA (HBZ) ---
+[3600,3600,"HBZ"],
+// --- TUCUMAN (C10) ---
+[4000,4002,"C10"],[4003,4125,"C10"],[4127,4189,"C10"],[4191,4196,"C10"],[4242,4242,"C10"],
+// --- SANTIAGO DEL ESTERO (C11) ---
+[4200,4200,"C11"],[4202,4204,"C11"],[2354,2357,"C11"],[3062,3065,"C11"],[3712,3714,"C11"],[3736,3999,"C11"],[4197,4199,"C11"],[4201,4203,"C11"],[4205,4233,"C11"],[4237,4241,"C11"],[4243,4399,"C11"],[5250,5259,"C11"],
+// --- SALTA (CL5) ---
+[4400,4402,"CL5"],[4404,4406,"CL5"],[4408,4410,"CL5"],[4412,4414,"CL5"],[4126,4190,"CL5"],[4401,4403,"CL5"],[4405,4407,"CL5"],[4409,4411,"CL5"],[4413,4413,"CL5"],[4415,4449,"CL5"],[4530,4599,"CL5"],
+// --- JUJUY (JUJ) ---
+[4600,4602,"JUJ"],[4604,4607,"JUJ"],[4609,4617,"JUJ"],[4500,4529,"JUJ"],[4603,4603,"JUJ"],[4605,4606,"JUJ"],[4610,4616,"JUJ"],[4618,4699,"JUJ"],
+// --- CATAMARCA (CTC) ---
+[4700,4700,"CTC"],[4702,4704,"CTC"],[4234,4236,"CTC"],[4701,4701,"CTC"],[4705,4999,"CTC"],[5260,5269,"CTC"],[5315,5324,"CTC"],[5331,5349,"CTC"]
+];
+
+// ===== Reasignación de destino =====
+// El dato original (imágenes) se conserva intacto en METRO/RANGES.
+// Esta capa redirige etiquetas a nivel de ruteo:
+//   DP4 (CDP Mercado Central)  ->  DP2 (CDP CABA Sur)
+const REMAP = { DP4: "DP2" };
+
+// ===== Leyenda: etiqueta -> destino =====
+const LEGEND = {
+  DIS:"CDD Casa Central", DP2:"CDP CABA Sur",
+  DP3:"Centro Paquetería Quilmes", DP5:"Centro Paquetería Morón",
+  DP6:"Paquetería Vicente López", GSQ:"CDD 34",
+  BUE:"CTP Buenos Aires", C14:"CLOG La Plata", CAH:"CDD 06 Flores",
+  VMR:"CT Villa María", RCU:"CLOG Río Cuarto", CL8_LR:"La Rioja",
+  UAQ:"San Juan", CL6:"Mendoza", LUQ:"San Luis", C15:"Río Gallegos",
+  VAE:"Ushuaia", RGA:"Río Grande", RSA:"Santa Rosa", MER:"Mercedes",
+  CL3:"Mar del Plata", CL4:"Bahía Blanca", C12:"Neuquén", BRC:"Bariloche",
+  CRD:"Comodoro Rivadavia", REL:"Trelew", ROL:"Rosario", PER:"Pergamino",
+  CL9:"Santa Fe", PRA:"Paraná", C13:"Posadas", CNQ:"Corrientes",
+  RES:"Resistencia", HBZ:"Formosa", C10:"Tucumán", C11:"Santiago del Estero",
+  CL5:"Salta", JUJ:"Jujuy", CTC:"Catamarca"
+};
+
+const METRO_MAP = new Map(METRO);
+const applyRemap = t => REMAP[t] || t;
+
+function lookup(cp){
+  if (METRO_MAP.has(cp)) return { raw: METRO_MAP.get(cp), src: null };
+  for (const [s,e,t] of RANGES){
+    if (cp >= s && cp <= e) return { raw: t, src: (s===e ? String(s) : s+"–"+e) };
+  }
+  return null;
+}
+
+const el = id => document.getElementById(id);
+const input = el("cp");
+const result = el("result");
+const hint = el("hint");
+const tagbox = el("tagbox");
+const badge = el("badge");
+
+function setHint(txt, cls){
+  hint.className = "hint" + (cls ? " "+cls : "");
+  el("hintTxt").textContent = txt;
+}
+
+function render(){
+  const raw = input.value.replace(/\D/g,"").slice(0,4);
+  if (raw !== input.value) input.value = raw;
+
+  if (raw.length < 4){
+    result.classList.remove("show");
+    setHint(raw.length===0 ? "Ingresá 4 dígitos" : "Faltan "+(4-raw.length)+" dígito(s)");
+    return;
+  }
+
+  const n = parseInt(raw,10);
+  const hit = lookup(n);
+  el("rcp").textContent = "CP " + raw;
+
+  if (hit){
+    const tag = applyRemap(hit.raw);
+    const redirected = tag !== hit.raw;
+
+    setHint("Coincidencia encontrada", "ok");
+    el("rlbl").textContent = "Destino de ruteo";
+    tagbox.className = "tagbox";
+    el("tag").textContent = tag;
+    el("dest").textContent = LEGEND[tag] || tag;
+
+    let via = hit.src
+      ? 'Rango <b>'+hit.src+'</b>'
+      : 'Código exacto';
+    if (redirected){
+      via += ' · reasignado desde <b>'+hit.raw+'</b> ('+(LEGEND[hit.raw]||hit.raw)+')';
+    }
+    el("via").innerHTML = via;
+
+    badge.className = "badge" + (hit.src ? "" : " exact");
+    badge.textContent = hit.src ? "Por rango" : "Código exacto";
+  } else {
+    setHint("Sin coincidencia", "no");
+    el("rlbl").textContent = "No ruteado";
+    tagbox.className = "tagbox miss";
+    el("tag").textContent = "—";
+    el("dest").textContent = "CP no listado";
+    el("via").innerHTML = "Verificá el código o consultá la planilla vigente.";
+    badge.className = "badge";
+    badge.textContent = "Sin dato";
+  }
+  result.classList.add("show");
+}
+
+input.addEventListener("input", render);
+
+// Leyenda (destinos activos, sin los reasignados de origen)
+const shownTags = Object.keys(LEGEND).filter(t => !REMAP[t]);
+el("legendDl").innerHTML = shownTags
+  .map(t => "<dt>"+t+"</dt><dd>"+LEGEND[t]+"</dd>").join("");
+
+el("foot").innerHTML =
+  "DP4 (Mercado Central) se rutea a DP2 · CDP CABA Sur.<br>Fuente: planilla de clasificación 15/08/2025.";
+
+input.focus();
+</script>
+</body>
+</html>
