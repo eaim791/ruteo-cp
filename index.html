@@ -153,6 +153,25 @@
     margin-top:18px; letter-spacing:.02em; line-height:1.6}
 
   @media (prefers-reduced-motion:reduce){ .result{transition:none} }
+
+  /* ---- teléfono: todo compacto para que el resultado quede arriba del teclado ---- */
+  @media (max-width:500px){
+    .bar{padding:8px 14px; gap:10px}
+    .mark{width:28px; height:28px; border-radius:8px; font-size:12px}
+    .bar .t{font-size:14px}
+    .bar .s{display:none}
+    .wrap{padding:10px 12px 0}
+    .search-card{padding:10px}
+    .search-card h2{display:none}
+    #cp{font-size:28px; padding:7px 10px}
+    .hint{margin-top:6px}
+    .result{margin-top:8px}
+    .rhead{padding:8px 14px}
+    .rbody{padding:12px 14px; gap:14px}
+    .tagbox{min-width:96px; padding:12px 8px}
+    .rinfo .via{margin-top:3px}
+    .badge{margin-top:5px}
+  }
 </style>
 </head>
 <body>
@@ -250,10 +269,10 @@ const METRO = [
 [1382,"DIS"],[1383,"DIS"],[1384,"DIS"],[1385,"DIS"],[1386,"DIS"],[1387,"DIS"],[1388,"DIS"],[1389,"DIS"],[1390,"DIS"],[1391,"DIS"],
 [1392,"DIS"],[1393,"DIS"],
 [1394,"DIS"],[1395,"DIS"],[1396,"DIS"],[1397,"DIS"],[1398,"GSQ"],[1399,"GSQ"],
-[1405,"DP2"],[1406,"CAH"],[1407,"DP4"],[1408,"DP4"],[1412,"DIS"],[1413,"DP2"],[1414,"DP2"],[1415,"DP2"],[1416,"DP2"],[1417,"DP6"],
+[1405,"DP2"],[1406,"CAH"],[1407,"DP2"],[1408,"DP2"],[1412,"DIS"],[1413,"DP2"],[1414,"DP2"],[1415,"DP2"],[1416,"DP2"],[1417,"DP6"],
 [1418,"DP6"],[1419,"DP6"],[1423,"GSQ"],[1424,"DP2"],[1425,"DIS"],[1426,"DP6"],[1427,"DP2"],[1428,"DP6"],[1429,"DP6"],[1430,"DP6"],
-[1431,"DP6"],[1432,"DP2"],[1433,"DP2"],[1434,"GSQ"],[1435,"GSQ"],[1436,"GSQ"],[1437,"DP2"],[1439,"DP4"],[1440,"DP4"],[1443,"DIS"],
-[1444,"DIS"],[1445,"DIS"],[1448,"DIS"],[1452,"DIS"],[1453,"DIS"],[1459,"DIS"],[1463,"DP4"],[1465,"DIS"],[1499,"DP2"],
+[1431,"DP6"],[1432,"DP2"],[1433,"DP2"],[1434,"GSQ"],[1435,"GSQ"],[1436,"GSQ"],[1437,"DP2"],[1439,"DP2"],[1440,"DP2"],[1443,"DIS"],
+[1444,"DIS"],[1445,"DIS"],[1448,"DIS"],[1452,"DIS"],[1453,"DIS"],[1459,"DIS"],[1463,"DP2"],[1465,"DIS"],[1499,"DP2"],
 [1500,"DIS"],[1501,"DIS"],[1502,"DIS"],[1503,"DIS"],[1504,"DIS"],[1505,"DIS"],[1506,"DIS"],[1507,"DIS"],[1508,"DIS"],[1509,"DIS"],
 [1510,"DIS"],[1511,"DIS"],[1512,"DIS"],[1513,"DIS"],[1514,"DIS"],[1515,"DIS"],[1516,"DIS"],[1517,"DIS"],[1518,"DIS"],[1519,"DIS"],
 [1520,"DIS"],[1521,"DIS"],[1522,"DIS"],[1523,"DIS"],[1524,"DIS"],[1525,"DIS"],[1526,"DIS"],[1527,"DIS"],[1528,"DIS"],[1529,"DIS"],
@@ -273,19 +292,19 @@ const METRO = [
 [1663,"DP5"],[1664,"BUE"],[1666,"DP5"],[1667,"DP5"],[1669,"BUE"],[1670,"DP6"],[1671,"DP6"],[1672,"DP6"],[1674,"DP6"],[1675,"DP6"],
 [1676,"DP6"],[1677,"DP6"],[1678,"DP6"],[1682,"DP5"],[1683,"DP5"],[1684,"DP5"],[1685,"DP5"],[1686,"DP5"],[1687,"DP5"],[1688,"DP5"],
 [1689,"DP5"],[1690,"DP5"],[1691,"DP5"],[1692,"DP5"],
-[1702,"DP4"],[1703,"DP4"],[1704,"DP4"],[1706,"DP4"],[1707,"DP4"],[1708,"DP4"],[1712,"DP5"],[1713,"DP5"],[1714,"DP5"],[1715,"DP5"],
+[1702,"DP2"],[1703,"DP2"],[1704,"DP2"],[1706,"DP2"],[1707,"DP2"],[1708,"DP2"],[1712,"DP5"],[1713,"DP5"],[1714,"DP5"],[1715,"DP5"],
 [1716,"DP5"],[1718,"DP5"],[1721,"DP5"],[1722,"DP5"],[1723,"DP5"],[1724,"DP5"],[1727,"C14"],[1731,"C14"],[1736,"DP5"],[1738,"DP5"],
 [1740,"DP5"],[1741,"C14"],[1742,"DP5"],[1743,"DP5"],[1744,"DP5"],[1745,"DP5"],[1746,"DP5"],[1747,"DP5"],[1748,"BUE"],[1749,"BUE"],
-[1751,"DP4"],[1752,"DP4"],[1753,"DP4"],[1754,"DP4"],[1755,"DP4"],[1756,"DP4"],[1757,"DP4"],[1758,"DP4"],[1759,"DP4"],[1760,"DP4"],
-[1761,"DP4"],[1762,"DP4"],[1763,"DP4"],[1764,"DP4"],[1765,"DP4"],[1766,"DP4"],[1767,"DP4"],[1768,"DP4"],[1769,"DP4"],[1770,"DP4"],
-[1771,"DP4"],[1772,"DP4"],[1773,"DP4"],[1774,"DP4"],[1775,"DP4"],[1776,"DP4"],[1777,"DP4"],[1778,"DP4"],[1780,"C14"],[1781,"C14"],
-[1782,"C14"],[1783,"C14"],[1784,"DP4"],[1785,"DP4"],[1786,"DP4"],[1787,"C14"],[1788,"C14"],[1789,"C14"],[1790,"C14"],[1791,"C14"],
+[1751,"DP2"],[1752,"DP2"],[1753,"DP2"],[1754,"DP2"],[1755,"DP2"],[1756,"DP2"],[1757,"DP2"],[1758,"DP2"],[1759,"DP2"],[1760,"DP2"],
+[1761,"DP2"],[1762,"DP2"],[1763,"DP2"],[1764,"DP2"],[1765,"DP2"],[1766,"DP2"],[1767,"DP2"],[1768,"DP2"],[1769,"DP2"],[1770,"DP2"],
+[1771,"DP2"],[1772,"DP2"],[1773,"DP2"],[1774,"DP2"],[1775,"DP2"],[1776,"DP2"],[1777,"DP2"],[1778,"DP2"],[1780,"C14"],[1781,"C14"],
+[1782,"C14"],[1783,"C14"],[1784,"DP2"],[1785,"DP2"],[1786,"DP2"],[1787,"C14"],[1788,"C14"],[1789,"C14"],[1790,"C14"],[1791,"C14"],
 [1792,"C14"],[1793,"C14"],
-[1801,"DP4"],[1802,"DP4"],[1803,"DP4"],[1804,"DP4"],[1805,"DP4"],[1806,"DP4"],[1807,"DP4"],[1808,"C14"],[1809,"C14"],[1811,"C14"],
-[1812,"DP4"],[1813,"DP4"],[1814,"C14"],[1815,"C14"],[1816,"C14"],[1821,"DP4"],[1822,"DP3"],[1823,"DP3"],[1824,"DP3"],[1825,"DP3"],
-[1826,"DP3"],[1827,"DP3"],[1828,"DP4"],[1829,"DP4"],[1830,"DP4"],[1831,"DP4"],[1832,"DP4"],[1833,"DP4"],[1834,"DP4"],[1835,"DP3"],
-[1836,"DP3"],[1837,"DP3"],[1838,"DP4"],[1839,"DP4"],
-[1840,"DP3"],[1841,"DP4"],[1842,"DP4"],[1843,"DP3"],[1844,"DP3"],[1845,"DP3"],[1846,"DP3"],[1847,"DP3"],[1848,"DP3"],[1849,"DP3"],
+[1801,"DP2"],[1802,"DP2"],[1803,"DP2"],[1804,"DP2"],[1805,"DP2"],[1806,"DP2"],[1807,"DP2"],[1808,"C14"],[1809,"C14"],[1811,"C14"],
+[1812,"DP2"],[1813,"DP2"],[1814,"C14"],[1815,"C14"],[1816,"C14"],[1821,"DP2"],[1822,"DP3"],[1823,"DP3"],[1824,"DP3"],[1825,"DP3"],
+[1826,"DP3"],[1827,"DP3"],[1828,"DP2"],[1829,"DP2"],[1830,"DP2"],[1831,"DP2"],[1832,"DP2"],[1833,"DP2"],[1834,"DP2"],[1835,"DP3"],
+[1836,"DP3"],[1837,"DP3"],[1838,"DP2"],[1839,"DP2"],
+[1840,"DP3"],[1841,"DP2"],[1842,"DP2"],[1843,"DP3"],[1844,"DP3"],[1845,"DP3"],[1846,"DP3"],[1847,"DP3"],[1848,"DP3"],[1849,"DP3"],
 [1850,"DP3"],[1851,"DP3"],[1852,"DP3"],[1853,"DP3"],[1854,"DP3"],[1855,"DP3"],[1856,"DP3"],[1857,"DP3"],[1858,"DP3"],[1859,"DP3"],
 [1860,"DP3"],[1861,"DP3"],[1862,"DP3"],[1863,"DP3"],[1864,"C14"],[1865,"C14"],[1866,"C14"],[1867,"DP3"],[1868,"DP3"],[1869,"DP3"],
 [1870,"DP3"],[1871,"DP3"],[1872,"DP3"],[1873,"DP3"],[1874,"DP3"],[1875,"DP3"],[1876,"DP3"],[1877,"DP3"],[1878,"DP3"],[1879,"DP3"],
@@ -311,14 +330,14 @@ const RANGES = [
 [5500,5502,"CL6"],[5501,5501,"CL6"],[5503,5673,"CL6"],
 // --- SAN LUIS (LUQ) ---
 [5700,5702,"LUQ"],[5701,5701,"LUQ"],[5703,5799,"LUQ"],[5831,5831,"LUQ"],[5835,5836,"LUQ"],[5881,5883,"LUQ"],[5888,5888,"LUQ"],[6216,6219,"LUQ"],[6277,6277,"LUQ"],[6279,6299,"LUQ"],
-// --- SANTA ROSA (RSA) ---
-[6300,6300,"RSA"],[6302,6304,"RSA"],[6200,6215,"RSA"],[6220,6222,"RSA"],[6228,6229,"RSA"],[6301,6301,"RSA"],[6303,6303,"RSA"],[6305,6334,"RSA"],[6341,6345,"RSA"],[6350,6399,"RSA"],[8200,8200,"RSA"],[8202,8224,"RSA"],
+// --- LA PAMPA (CL3) ---
+[6300,6300,"CL3"],[6302,6304,"CL3"],[6200,6215,"CL3"],[6220,6222,"CL3"],[6228,6229,"CL3"],[6301,6301,"CL3"],[6303,6303,"CL3"],[6305,6334,"CL3"],[6341,6345,"CL3"],[6350,6399,"CL3"],[8200,8200,"CL3"],[8202,8224,"CL3"],
 // --- MERCEDES (MER) ---
 [6600,6602,"MER"],[6000,6008,"MER"],[6010,6035,"MER"],[6042,6099,"MER"],[6105,6107,"MER"],[6223,6224,"MER"],[6230,6269,"MER"],[6335,6340,"MER"],[6346,6349,"MER"],[6400,6410,"MER"],[6422,6429,"MER"],[6450,6558,"MER"],[6560,6560,"MER"],[6593,6599,"MER"],[6603,6999,"MER"],
 // --- MAR DEL PLATA (CL3) ---
 [7600,7600,"CL3"],[7602,7604,"CL3"],[7606,7608,"CL3"],[7610,7611,"CL3"],[7000,7019,"CL3"],[7103,7109,"CL3"],[7111,7113,"CL3"],[7118,7119,"CL3"],[7150,7199,"CL3"],[7601,7603,"CL3"],[7605,7607,"CL3"],[7609,7609,"CL3"],[7612,7999,"CL3"],
-// --- BAHIA BLANCA (CL4) ---
-[8000,8003,"CL4"],[6411,6421,"CL4"],[6430,6449,"CL4"],[6559,6559,"CL4"],[6561,6592,"CL4"],[7020,7099,"CL4"],[7300,7599,"CL4"],[8049,8199,"CL4"],[8225,8299,"CL4"],[8500,8531,"CL4"],[8533,8999,"CL4"],
+// --- BAHIA BLANCA (CL3) ---
+[8000,8003,"CL3"],[6411,6421,"CL3"],[6430,6449,"CL3"],[6559,6559,"CL3"],[6561,6592,"CL3"],[7020,7099,"CL3"],[7300,7599,"CL3"],[8049,8199,"CL3"],[8225,8299,"CL3"],[8500,8531,"CL3"],[8533,8999,"CL3"],
 // --- NEUQUEN (C12) ---
 [8201,8201,"C12"],[8301,8303,"C12"],[8305,8399,"C12"],[8416,8416,"C12"],[8418,8418,"C12"],[8422,8422,"C12"],[8424,8424,"C12"],
 // --- BARILOCHE (BRC) ---
@@ -366,12 +385,6 @@ const RANGES = [
 [4700,4700,"CTC"],[4702,4704,"CTC"],[4234,4236,"CTC"],[4701,4701,"CTC"],[4705,4999,"CTC"],[5260,5269,"CTC"],[5315,5324,"CTC"],[5331,5349,"CTC"]
 ];
 
-// ===== Reasignación de destino =====
-// El dato original (imágenes) se conserva intacto en METRO/RANGES.
-// Esta capa redirige etiquetas a nivel de ruteo:
-//   DP4 (CDP Mercado Central)  ->  DP2 (CDP CABA Sur)
-const REMAP = { DP4: "DP2" };
-
 // ===== Leyenda: etiqueta -> destino =====
 const LEGEND = {
   DIS:"CDD Casa Central", DP2:"CDP CABA Sur",
@@ -380,8 +393,8 @@ const LEGEND = {
   BUE:"CTP Buenos Aires", C14:"CLOG La Plata", CAH:"CDD 06 Flores",
   VMR:"CT Villa María", RCU:"CLOG Río Cuarto", CL8_LR:"La Rioja",
   UAQ:"San Juan", CL6:"Mendoza", LUQ:"San Luis", C15:"Río Gallegos",
-  VAE:"Ushuaia", RGA:"Río Grande", RSA:"Santa Rosa", MER:"Mercedes",
-  CL3:"Mar del Plata", CL4:"Bahía Blanca", C12:"Neuquén", BRC:"Bariloche",
+  VAE:"Ushuaia", RGA:"Río Grande", MER:"Mercedes",
+  CL3:"CLOG Mar del Plata", C12:"Neuquén", BRC:"Bariloche",
   CRD:"Comodoro Rivadavia", REL:"Trelew", ROL:"Rosario", PER:"Pergamino",
   CL9:"Santa Fe", PRA:"Paraná", C13:"Posadas", CNQ:"Corrientes",
   RES:"Resistencia", HBZ:"Formosa", C10:"Tucumán", C11:"Santiago del Estero",
@@ -389,12 +402,11 @@ const LEGEND = {
 };
 
 const METRO_MAP = new Map(METRO);
-const applyRemap = t => REMAP[t] || t;
 
 function lookup(cp){
-  if (METRO_MAP.has(cp)) return { raw: METRO_MAP.get(cp), src: null };
+  if (METRO_MAP.has(cp)) return { tag: METRO_MAP.get(cp), src: null };
   for (const [s,e,t] of RANGES){
-    if (cp >= s && cp <= e) return { raw: t, src: (s===e ? String(s) : s+"–"+e) };
+    if (cp >= s && cp <= e) return { tag: t, src: (s===e ? String(s) : s+"–"+e) };
   }
   return null;
 }
@@ -426,22 +438,16 @@ function render(){
   el("rcp").textContent = "CP " + raw;
 
   if (hit){
-    const tag = applyRemap(hit.raw);
-    const redirected = tag !== hit.raw;
+    const tag = hit.tag;
 
     setHint("Coincidencia encontrada", "ok");
     el("rlbl").textContent = "Destino de ruteo";
     tagbox.className = "tagbox";
     el("tag").textContent = tag;
     el("dest").textContent = LEGEND[tag] || tag;
-
-    let via = hit.src
+    el("via").innerHTML = hit.src
       ? 'Rango <b>'+hit.src+'</b>'
       : 'Código exacto';
-    if (redirected){
-      via += ' · reasignado desde <b>'+hit.raw+'</b> ('+(LEGEND[hit.raw]||hit.raw)+')';
-    }
-    el("via").innerHTML = via;
 
     badge.className = "badge" + (hit.src ? "" : " exact");
     badge.textContent = hit.src ? "Por rango" : "Código exacto";
@@ -456,17 +462,22 @@ function render(){
     badge.textContent = "Sin dato";
   }
   result.classList.add("show");
+  input.select();
 }
 
 input.addEventListener("input", render);
+// Con 4 dígitos ya cargados, lo próximo que se escriba empieza un código nuevo,
+// aunque se haya tocado el campo y se haya perdido la selección.
+input.addEventListener("beforeinput", e => {
+  if (e.inputType.startsWith("insert") && input.value.length === 4 &&
+      input.selectionStart === input.selectionEnd) input.value = "";
+});
 
-// Leyenda (destinos activos, sin los reasignados de origen)
-const shownTags = Object.keys(LEGEND).filter(t => !REMAP[t]);
-el("legendDl").innerHTML = shownTags
+// Leyenda
+el("legendDl").innerHTML = Object.keys(LEGEND)
   .map(t => "<dt>"+t+"</dt><dd>"+LEGEND[t]+"</dd>").join("");
 
-el("foot").innerHTML =
-  "DP4 (Mercado Central) se rutea a DP2 · CDP CABA Sur.<br>Fuente: planilla de clasificación 15/08/2025.";
+el("foot").textContent = "Fuente: planilla de clasificación 15/08/2025.";
 
 input.focus();
 </script>
